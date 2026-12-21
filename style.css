@@ -129,3 +129,95 @@ main{max-width:1080px;margin:0 auto;padding:0 18px 40px}
   color:#065f46;font-size:17px;margin:0 0 22px}
 #freelancer,#empresa{scroll-margin-top:84px}
 @media (max-width:760px){.cards-guia{grid-template-columns:1fr}}
+
+/* ===== Abertura showreel: intro da logo + vídeo Reels em tela cheia ===== */
+html.travado,html.travado body{overflow:hidden;height:100%;overscroll-behavior:none}
+.abertura{position:relative;height:100svh;overflow:hidden;background:#14112e}
+.abertura::before{content:"";position:absolute;inset:-40px;
+  background:url("poster.jpg") center/cover no-repeat;
+  filter:blur(42px) brightness(.45) saturate(1.2)}
+.abertura::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(620px 420px at 85% -10%,rgba(245,158,11,.4),transparent 65%),
+  radial-gradient(560px 420px at -10% 110%,rgba(67,56,202,.65),transparent 65%)}
+.palco{position:relative;z-index:1;margin:0 auto;height:100svh;
+  width:min(100vw,calc(100svh*9/16));background:#0a0820;
+  box-shadow:0 0 90px rgba(0,0,0,.65)}
+.palco video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+
+/* Intro da logo (~2,7s, pulável no toque) */
+.intro{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;cursor:pointer;text-align:center;
+  background:radial-gradient(480px 360px at 80% 0%,rgba(245,158,11,.35),transparent 65%),
+  linear-gradient(165deg,#1e1b4b,#2b2a6b 55%,#4338ca);
+  transition:opacity .6s ease,transform .6s ease}
+.intro.saiu{opacity:0;transform:scale(1.06);pointer-events:none}
+.intro-logo{width:min(38vw,168px);height:auto;filter:drop-shadow(0 18px 38px rgba(0,0,0,.5));
+  animation:intro-chega .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes intro-chega{from{opacity:0;transform:scale(.7) rotate(-6deg)}to{opacity:1;transform:none}}
+.intro-anel{stroke-dasharray:239;stroke-dashoffset:239;transform:rotate(-90deg);
+  transform-origin:center;animation:intro-traco 1.1s .25s ease forwards}
+.intro-l{stroke-dasharray:76;stroke-dashoffset:76;animation:intro-traco .8s .95s ease forwards}
+@keyframes intro-traco{to{stroke-dashoffset:0}}
+.intro-nome{margin:14px 0 0;font-size:clamp(34px,9vw,46px);font-weight:900;color:#fff;
+  letter-spacing:.5px;line-height:1}
+.intro-nome span{display:inline-block;opacity:0;transform:translateY(16px);
+  animation:intro-letra .45s ease forwards}
+.intro-nome .ambar{color:var(--ambar)}
+.intro-nome span:nth-child(1){animation-delay:1.15s}.intro-nome span:nth-child(2){animation-delay:1.23s}
+.intro-nome span:nth-child(3){animation-delay:1.31s}.intro-nome span:nth-child(4){animation-delay:1.39s}
+.intro-nome span:nth-child(5){animation-delay:1.47s}.intro-nome span:nth-child(6){animation-delay:1.55s}
+.intro-nome span:nth-child(7){animation-delay:1.63s}.intro-nome span:nth-child(8){animation-delay:1.71s}
+.intro-nome span:nth-child(9){animation-delay:1.79s}.intro-nome span:nth-child(10){animation-delay:1.87s}
+@keyframes intro-letra{to{opacity:1;transform:none}}
+.intro-tag{margin:8px 0 0;color:#dbdeff;font-size:17px;font-weight:600;
+  opacity:0;animation:intro-letra .5s 2s ease forwards}
+.intro-barra{width:132px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);
+  margin-top:26px;overflow:hidden}
+.intro-barra i{display:block;height:100%;width:0;border-radius:99px;background:var(--ambar);
+  animation:intro-progresso 2.6s linear forwards}
+@keyframes intro-progresso{to{width:100%}}
+.intro-pular{margin:14px 0 0;color:rgba(255,255,255,.55);font-size:13px;font-weight:600;
+  opacity:0;animation:intro-letra .5s 1.4s ease forwards}
+
+/* Controles mínimos do vídeo */
+.btn-som{position:absolute;z-index:4;left:50%;bottom:172px;transform:translateX(-50%);
+  border:none;cursor:pointer;font:inherit;font-weight:800;font-size:18px;color:#2b1a00;
+  background:linear-gradient(135deg,#fbbf24,var(--ambar));border-radius:999px;
+  padding:15px 30px;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:som-pulsa 1.6s ease-in-out infinite}
+@keyframes som-pulsa{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+.btn-play-grande{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:92px;height:92px;border-radius:50%;border:2px solid rgba(255,255,255,.7);cursor:pointer;
+  background:rgba(20,17,46,.55);color:#fff;font-size:36px;backdrop-filter:blur(6px)}
+.video-controles{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;
+  align-items:center;gap:12px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,rgba(10,8,32,.75))}
+.vc-btn{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);
+  background:rgba(20,17,46,.55);color:#fff;font-size:18px;cursor:pointer;backdrop-filter:blur(6px)}
+.vc-progresso{position:relative;flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.3)}
+.vc-progresso i{display:block;height:100%;width:0;border-radius:99px;background:var(--ambar)}
+.vc-progresso b{position:absolute;left:60%;top:-3px;width:2px;height:10px;background:#fff;border-radius:2px}
+.assista{position:absolute;z-index:4;top:calc(14px + env(safe-area-inset-top));left:50%;
+  transform:translateX(-50%);margin:0;white-space:nowrap;color:#fff;font-weight:700;font-size:14px;
+  background:rgba(20,17,46,.6);border:1px solid rgba(255,255,255,.35);border-radius:999px;
+  padding:8px 18px;backdrop-filter:blur(6px)}
+.assista strong{color:var(--ambar)}
+.btn-pular{position:absolute;z-index:4;top:calc(14px + env(safe-area-inset-top));right:14px;
+  border:1px solid rgba(255,255,255,.4);background:rgba(20,17,46,.5);color:#fff;cursor:pointer;
+  font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:8px 16px;
+  backdrop-filter:blur(6px)}
+.role-cue{position:absolute;z-index:4;left:50%;bottom:84px;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0;text-decoration:none;color:#fff;
+  font-weight:800;font-size:16px;text-shadow:0 2px 14px rgba(0,0,0,.8);white-space:nowrap;
+  animation:role-sobe .6s ease both}
+.role-seta{font-size:34px;line-height:.9;color:var(--ambar);animation:role-pula 1.5s ease-in-out infinite}
+@keyframes role-sobe{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes role-pula{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@media (prefers-reduced-motion:reduce){
+  .intro-logo,.intro-anel,.intro-l,.intro-nome span,.intro-tag,.intro-barra i,
+  .intro-pular,.btn-som,.role-cue,.role-seta{animation:none!important}
+  .intro-nome span,.intro-tag,.intro-pular{opacity:1;transform:none}
+  .intro-anel,.intro-l{stroke-dashoffset:0}
+  .intro{transition:none}
+}
+
+[hidden]{display:none!important}

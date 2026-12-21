@@ -12,9 +12,62 @@
 <meta property="og:image" content="poster.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232b2a6b'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23f59e0b'/%3E%3Ctext x='50' y='66' font-family='Arial' font-size='48' font-weight='bold' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<script>
+/* Trava de rolagem da abertura (libera aos 60% do vídeo). Quem já assistiu,
+   quem prefere menos movimento e quem está sem JS nunca fica preso. */
+(function(){try{
+  var jaViu=localStorage.getItem("layonwork-video-60")==="1";
+  var menosMovimento=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!jaViu&&!menosMovimento)document.documentElement.classList.add("travado");
+}catch(e){}})();
+</script>
+<noscript><style>.intro{display:none!important}</style></noscript>
 </head>
 <body>
-<header class="topo">
+
+<!-- Abertura showreel: intro da logo → vídeo Reels em tela cheia -->
+<section class="abertura" id="abertura" aria-label="Vídeo de apresentação do Layon Work">
+  <div class="palco">
+    <video id="videoPrincipal" src="como-funciona-v3.mp4" poster="poster.jpg"
+           muted playsinline preload="auto"
+           aria-label="Vídeo apresentando o Layon Work para freelancers e empresas"></video>
+
+    <div class="intro" id="intro" role="button" tabindex="0"
+         aria-label="Abertura Layon Work. Toque para pular a introdução.">
+      <svg class="intro-logo" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="gi" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4338ca"/><stop offset="1" stop-color="#2b2a6b"/>
+        </linearGradient></defs>
+        <rect class="intro-fundo" x="6" y="6" width="108" height="108" rx="28" fill="url(#gi)"/>
+        <circle class="intro-anel" cx="60" cy="60" r="38" fill="none"
+                stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+        <path class="intro-l" d="M48 38 V82 H76" fill="none" stroke="#fff"
+              stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="intro-nome" aria-hidden="true"><span>L</span><span>a</span><span>y</span><span>o</span><span>n</span><span class="espaco">&nbsp;</span><span class="ambar">W</span><span class="ambar">o</span><span class="ambar">r</span><span class="ambar">k</span></p>
+      <p class="intro-tag">Diárias com prioridade</p>
+      <div class="intro-barra" aria-hidden="true"><i></i></div>
+      <p class="intro-pular">toque para pular</p>
+    </div>
+
+    <button class="btn-som" id="btnSom" type="button" hidden>🔊 Ativar som</button>
+    <button class="btn-play-grande" id="btnPlayGrande" type="button" hidden aria-label="Assistir ao vídeo">▶</button>
+
+    <div class="video-controles" id="videoControles" hidden>
+      <button class="vc-btn" id="btnPausa" type="button" aria-label="Pausar vídeo">⏸</button>
+      <div class="vc-progresso" aria-hidden="true"><i id="vcBarra"></i><b id="vcMarca60"></b></div>
+      <button class="vc-btn" id="btnMudo" type="button" aria-label="Ativar ou silenciar o som">🔇</button>
+    </div>
+
+    <p class="assista" id="assista" hidden>Assista pra continuar · <strong id="assistaPct">0%</strong></p>
+    <button class="btn-pular" id="btnPular" type="button" hidden>Pular ›</button>
+    <a class="role-cue" id="roleCue" href="#inicio" hidden>
+      <span>Role pra ver como funciona</span><span class="role-seta" aria-hidden="true">⌄</span>
+    </a>
+  </div>
+</section>
+
+<header class="topo" id="inicio">
   <a class="marca" href="https://layon-work-checkout.onrender.com" aria-label="Layon Work — ir para a plataforma">
     <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2a6b"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#g)"/><circle cx="50" cy="50" r="34" fill="#f59e0b"/><text x="50" y="67" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#fff" text-anchor="middle">L</text></svg>
     <span>Layon<strong>Work</strong></span>
@@ -29,15 +82,6 @@
     <p class="sub">A empresa chama primeiro quem ela já confia. Os freelancers
     prioritários veem a diária antes de todo mundo e clicam <strong>EU VOU</strong>.
     Sobrou vaga? Abre automaticamente para todos no horário definido.</p>
-
-    <div class="video-caixa">
-      <video controls preload="none" poster="poster.jpg" playsinline
-             aria-label="Vídeo explicando como o Layon Work funciona">
-        <source src="como-funciona-v2.mp4" type="video/mp4">
-        Seu navegador não reproduz vídeo. Leia o passo a passo abaixo.
-      </video>
-    </div>
-    <p class="video-nota">▶ Vídeo de pouco mais de 1 minuto, com as telas reais do sistema e o preço explicado</p>
 
     <div class="acoes">
       <a class="btn btn-grande btn-ambar" href="https://layon-work-checkout.onrender.com/cadastro?tipo=freelancer">Quero trabalhar por diária</a>
@@ -274,6 +318,136 @@
   <p>Layon Work — diárias com prioridade para quem a empresa confia.</p>
   <p><a href="https://layon-work-checkout.onrender.com">layon-work-checkout.onrender.com</a></p>
 </footer>
+<script>
+/* Abertura showreel: intro da logo → vídeo automático em tela cheia →
+   rolagem liberada aos 60% (ou pelo "Pular", Esc, ou quem já assistiu). */
+(function () {
+  var video = document.getElementById("videoPrincipal");
+  var intro = document.getElementById("intro");
+  var btnSom = document.getElementById("btnSom");
+  var btnPlay = document.getElementById("btnPlayGrande");
+  var controles = document.getElementById("videoControles");
+  var btnPausa = document.getElementById("btnPausa");
+  var btnMudo = document.getElementById("btnMudo");
+  var barra = document.getElementById("vcBarra");
+  var assista = document.getElementById("assista");
+  var assistaPct = document.getElementById("assistaPct");
+  var btnPular = document.getElementById("btnPular");
+  var roleCue = document.getElementById("roleCue");
+  var menosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var jaViu = false;
+  try { jaViu = localStorage.getItem("layonwork-video-60") === "1"; } catch (e) {}
+  var travado = document.documentElement.classList.contains("travado");
+  var introFim = false, liberado = !travado;
+
+  function liberar(lembrar) {
+    if (liberado) { roleCue.hidden = false; return; }
+    liberado = true;
+    document.documentElement.classList.remove("travado");
+    assista.hidden = true;
+    btnPular.hidden = true;
+    roleCue.hidden = false;
+    if (lembrar) { try { localStorage.setItem("layonwork-video-60", "1"); } catch (e) {} }
+  }
+
+  function atualizarSom() {
+    btnMudo.textContent = video.muted ? "🔇" : "🔊";
+    btnSom.hidden = !video.muted || video.paused || !introFim;
+  }
+
+  function tocar() {
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {
+      /* Autoplay barrado: botão grande de play, sem prender ninguém. */
+      btnPlay.hidden = false;
+      atualizarSom();
+    });
+  }
+
+  function fimDaIntro() {
+    if (introFim) return;
+    introFim = true;
+    intro.classList.add("saiu");
+    setTimeout(function () { intro.hidden = true; }, 650);
+    controles.hidden = false;
+    if (travado && !liberado) {
+      assista.hidden = false;
+      /* "Pular" discreto aparece depois de alguns segundos. */
+      setTimeout(function () { if (!liberado) btnPular.hidden = false; }, 4000);
+    } else {
+      roleCue.hidden = false;
+    }
+    if (!menosMovimento) tocar(); else btnPlay.hidden = false;
+    atualizarSom();
+  }
+
+  if (menosMovimento || jaViu) {
+    /* Sem intro longa e sem trava para quem já viu / prefere menos movimento. */
+    intro.hidden = true;
+    introFim = true;
+    controles.hidden = false;
+    roleCue.hidden = false;
+    if (menosMovimento) btnPlay.hidden = false; else tocar();
+    atualizarSom();
+  } else {
+    setTimeout(fimDaIntro, 2700);
+    intro.addEventListener("click", fimDaIntro);
+    intro.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fimDaIntro(); }
+    });
+  }
+
+  video.addEventListener("timeupdate", function () {
+    if (!video.duration) return;
+    var pct = (video.currentTime / video.duration) * 100;
+    barra.style.width = pct + "%";
+    if (!liberado) assistaPct.textContent = Math.floor(pct) + "% de 60%";
+    if (pct >= 60) liberar(true);
+  });
+  video.addEventListener("ended", function () {
+    liberar(true);
+    btnPausa.textContent = "↺";
+    btnPausa.setAttribute("aria-label", "Assistir de novo");
+    atualizarSom();
+  });
+  video.addEventListener("error", function () { liberar(false); }, true);
+  video.addEventListener("play", function () {
+    btnPlay.hidden = true;
+    btnPausa.textContent = "⏸";
+    btnPausa.setAttribute("aria-label", "Pausar vídeo");
+    atualizarSom();
+  });
+  video.addEventListener("pause", function () {
+    if (!video.ended) {
+      btnPausa.textContent = "▶";
+      btnPausa.setAttribute("aria-label", "Continuar vídeo");
+    }
+    atualizarSom();
+  });
+
+  btnSom.addEventListener("click", function () {
+    video.muted = false;           /* som ligado sem reiniciar o vídeo */
+    atualizarSom();
+  });
+  btnMudo.addEventListener("click", function () {
+    video.muted = !video.muted;
+    atualizarSom();
+  });
+  btnPausa.addEventListener("click", function () {
+    if (video.ended) { video.currentTime = 0; tocar(); }
+    else if (video.paused) tocar(); else video.pause();
+  });
+  btnPlay.addEventListener("click", tocar);
+  video.addEventListener("click", function () {
+    if (!introFim) return;
+    if (video.paused) tocar(); else video.pause();
+  });
+  btnPular.addEventListener("click", function () { liberar(true); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !liberado) liberar(true);
+  });
+})();
+</script>
 <script src="app.js" defer></script>
 </body>
 </html>
