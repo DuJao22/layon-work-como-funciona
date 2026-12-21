@@ -409,6 +409,16 @@
     btnPausa.textContent = "↺";
     btnPausa.setAttribute("aria-label", "Assistir de novo");
     atualizarSom();
+    /* Acabou o vídeo: rola sozinho até a tela do vídeo sumir e a
+       próxima seção aparecer por completo — só se a pessoa ainda
+       estiver na tela do vídeo (não arrasta quem já rolou). */
+    var abertura = document.getElementById("abertura");
+    var inicio = document.getElementById("inicio");
+    if (abertura && inicio && window.scrollY < abertura.offsetHeight / 2) {
+      setTimeout(function () {
+        inicio.scrollIntoView({ behavior: menosMovimento ? "auto" : "smooth", block: "start" });
+      }, 600);
+    }
   });
   video.addEventListener("error", function () { liberar(false); }, true);
   video.addEventListener("play", function () {
