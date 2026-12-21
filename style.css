@@ -107,3 +107,25 @@ main{max-width:1080px;margin:0 auto;padding:0 18px 40px}
   [data-revelar]{opacity:1;transform:none;transition:none}
   .btn{transition:none}
 }
+
+/* Cards de escolha + tutoriais (freelancer primeiro) */
+.escolha h2{text-align:center}
+.cards-guia{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card-guia{display:block;text-decoration:none;color:#fff;border-radius:26px;padding:30px 28px;
+  transition:transform .15s ease,box-shadow .15s ease}
+.card-guia:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(30,27,58,.3)}
+.card-freelancer{background:radial-gradient(420px 260px at 90% -10%,rgba(245,158,11,.55),transparent 65%),
+  linear-gradient(160deg,#1e1b4b,var(--indigo) 60%,var(--indigo-vivo));
+  border:2px solid rgba(245,158,11,.65)}
+.card-empresa{background:linear-gradient(160deg,#241f57,var(--indigo) 65%,#3730a3);
+  border:1px solid rgba(255,255,255,.22)}
+.card-icone{font-size:40px;line-height:1}
+.card-guia h3{margin:14px 0 8px;font-size:clamp(23px,3.4vw,29px);line-height:1.15}
+.card-guia p{margin:0;color:#dbdeff;font-size:16.5px}
+.card-guia .card-destaque{margin-top:16px;font-weight:800;color:var(--ambar);font-size:17px}
+.card-seta{display:inline-block;margin-top:18px;font-weight:700;color:#fff;
+  border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:8px 18px}
+.sem-taxa{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:16px;padding:16px 20px;
+  color:#065f46;font-size:17px;margin:0 0 22px}
+#freelancer,#empresa{scroll-margin-top:84px}
+@media (max-width:760px){.cards-guia{grid-template-columns:1fr}}
