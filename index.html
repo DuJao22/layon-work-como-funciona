@@ -29,7 +29,7 @@
 <section class="abertura" id="abertura" aria-label="Vídeo de apresentação do Layon Work">
   <div class="palco">
     <video id="videoPrincipal" src="como-funciona-v3.mp4" poster="poster.jpg"
-           muted playsinline preload="auto"
+           playsinline preload="auto"
            aria-label="Vídeo apresentando o Layon Work para freelancers e empresas"></video>
 
     <div class="intro" id="intro" role="button" tabindex="0"
@@ -355,6 +355,12 @@
   var menosMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var jaViu = false;
   try { jaViu = localStorage.getItem("layonwork-video-60") === "1"; } catch (e) {}
+  /* Preferência de som: "1" = já ativou o som numa visita anterior (o vídeo
+     tenta começar já com som); "0" = silenciou de propósito (respeitar). */
+  var prefSom = null;
+  try { prefSom = localStorage.getItem("layonwork-som"); } catch (e) {}
+  var mudoManual = prefSom === "0";
+  var somAtivadoEm = 0;
   var travado = document.documentElement.classList.contains("travado");
   var introFim = false, liberado = !travado;
 
@@ -370,17 +376,73 @@
 
   function atualizarSom() {
     btnMudo.textContent = video.muted ? "🔇" : "🔊";
-    btnSom.hidden = !video.muted || video.paused || !introFim;
+    btnSom.hidden = !video.muted || video.paused || !introFim || mudoManual;
+  }
+
+  function salvarPrefSom(ativado) {
+    prefSom = ativado ? "1" : "0";
+    try { localStorage.setItem("layonwork-som", prefSom); } catch (e) {}
+  }
+
+  /* Liga o som sem reiniciar o vídeo e lembra a preferência. */
+  function ativarSom() {
+    mudoManual = false;
+    video.volume = 1;
+    video.muted = false;
+    somAtivadoEm = Date.now();
+    salvarPrefSom(true);
+    atualizarSom();
   }
 
   function tocar() {
+    /* Tenta começar JÁ COM SOM. Navegador sem interação prévia costuma
+       barrar o autoplay com áudio: nesse caso toca mudo (com o botão
+       pulsante "Ativar som") e o primeiro toque em qualquer lugar da
+       tela liga o som. Quem silenciou de propósito não é forçado. */
+    video.muted = mudoManual;
+    if (!mudoManual) video.volume = 1;
     var p = video.play();
     if (p && p.catch) p.catch(function () {
-      /* Autoplay barrado: botão grande de play, sem prender ninguém. */
-      btnPlay.hidden = false;
-      atualizarSom();
+      if (!video.muted) {
+        video.muted = true;
+        atualizarSom();
+        var p2 = video.play();
+        if (p2 && p2.catch) p2.catch(function () {
+          /* Nem mudo o autoplay passou: botão grande de play. */
+          btnPlay.hidden = false;
+          atualizarSom();
+        });
+      } else {
+        btnPlay.hidden = false;
+        atualizarSom();
+      }
     });
+    atualizarSom();
   }
+
+  /* Primeiro toque/clique/tecla em qualquer lugar ativa o som (sem
+     reiniciar). Não vale nos botões de pausar/silenciar/pular, que têm
+     ação própria; depois de ativado, toque nenhum mexe no som, e quem
+     silenciar manualmente não volta a ser desmutado por toque. */
+  function aoInteragir(e) {
+    if (!introFim || mudoManual || !video.muted) return;
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    var alvo = e.target;
+    if (alvo && alvo.closest &&
+        alvo.closest("#btnMudo, #btnPausa, #btnPular")) return;
+    if (!video.paused) {
+      ativarSom();
+    } else if (!menosMovimento && !video.ended && !btnPlay.hidden) {
+      /* Autoplay totalmente barrado: o toque já começa com som. */
+      ativarSom();
+      tocar();
+    }
+  }
+  document.addEventListener("pointerdown", aoInteragir, true);
+  document.addEventListener("touchstart", aoInteragir,
+    { capture: true, passive: true });
+  document.addEventListener("keydown", aoInteragir, true);
+  video.addEventListener("volumechange", atualizarSom);
 
   function fimDaIntro() {
     if (introFim) return;
@@ -453,13 +515,16 @@
     atualizarSom();
   });
 
-  btnSom.addEventListener("click", function () {
-    video.muted = false;           /* som ligado sem reiniciar o vídeo */
-    atualizarSom();
-  });
+  btnSom.addEventListener("click", ativarSom);
   btnMudo.addEventListener("click", function () {
-    video.muted = !video.muted;
-    atualizarSom();
+    if (video.muted) {
+      ativarSom();
+    } else {
+      mudoManual = true;           /* silenciou de propósito: respeitar */
+      video.muted = true;
+      salvarPrefSom(false);
+      atualizarSom();
+    }
   });
   btnPausa.addEventListener("click", function () {
     if (video.ended) { video.currentTime = 0; tocar(); }
@@ -468,6 +533,8 @@
   btnPlay.addEventListener("click", tocar);
   video.addEventListener("click", function () {
     if (!introFim) return;
+    /* O toque que acabou de ativar o som não pausa o vídeo. */
+    if (!video.paused && Date.now() - somAtivadoEm < 600) return;
     if (video.paused) tocar(); else video.pause();
   });
   btnPular.addEventListener("click", function () { liberar(true); });
